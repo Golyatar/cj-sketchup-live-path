@@ -24,8 +24,11 @@ module CJLivePath
       UI.messagebox(e.message); nil
     end
   end
+  def self.draw_path
+    Sketchup.active_model.select_tool(Tool.new)
+  end
   unless file_loaded?(__FILE__)
-    UI.menu('Plugins').add_item('CJ — Живая 3D-линия'){Sketchup.active_model.select_tool(Tool.new)}
+    UI.menu('Plugins').add_item('CJ — Живая 3D-линия'){ CJLivePath.draw_path }
     file_loaded(__FILE__)
   end
 end
@@ -37,3 +40,17 @@ load File.join(__dir__, 'gizmo.rb')
 load File.join(__dir__, 'diagnostics.rb')
 load File.join(__dir__, 'segment_edit.rb')
 load File.join(__dir__, 'axis_entry.rb')
+
+module CJLivePath
+  unless @draw_toolbar
+    command = UI::Command.new('Нарисовать дорожку') { CJLivePath.draw_path }
+    command.tooltip = 'Нарисовать дорожку'
+    command.status_bar_text = 'Начать новую дорожку. Укажите первую точку оси.'
+    icon = File.join(__dir__, 'draw_path.svg')
+    command.small_icon = icon
+    command.large_icon = icon
+    @draw_toolbar = UI::Toolbar.new('CJ — Дорожки')
+    @draw_toolbar.add_item(command)
+    @draw_toolbar.get_last_state == TB_NEVER_SHOWN ? @draw_toolbar.show : @draw_toolbar.restore
+  end
+end
